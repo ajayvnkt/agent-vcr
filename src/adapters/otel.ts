@@ -29,6 +29,7 @@
  */
 
 import type { ToolCallRecord } from '../types.js'
+import { exactSnapshot, parseExactArguments } from '../replay-identity.js'
 
 export type OtelTraceOptions = {
   /** Keep only spans of this trace id. Needed when a file holds several runs. */
@@ -44,12 +45,27 @@ export type OtelTraceOptions = {
   order?: 'time' | 'file'
 }
 
+export type OtelCallMetadata = {
+  /** `gen_ai.tool.call.id` when recorded on the span (OTel GenAI conventions). */
+  callId?: string
+  /** `gen_ai.agent.name` when recorded on the span. */
+  agentName?: string
+  /** `gen_ai.agent.id` when recorded on the span. */
+  agentId?: string
+  /** Whether `gen_ai.tool.call.result` was recorded on the span. */
+  hasResult: boolean
+}
+
 export type OtelTraceResult = {
   calls: ToolCallRecord[]
   /** Tool spans that had no recorded arguments (only non-zero with `missingArguments: 'empty'`). */
   withoutArguments: number
   /** Trace id of the tool spans read: one entry, or none when the spans carry no id. */
   traceIds: string[]
+  /** Count of adjacent tool spans sharing identical start timestamps (ordered by export position). */
+  timestampTies: number
+  /** Per-call OTel GenAI metadata aligned with `calls`. */
+  callMetadata: OtelCallMetadata[]
 }
 
 type FlatSpan = { name: string; traceId: string; spanId: string; start: bigint; order: number; attributes: Record<string, unknown> }
@@ -188,7 +204,17 @@ function flatten(input: unknown): FlatSpan[] {
 }
 
 function parseArguments(raw: unknown, tool: string): Record<string, unknown> {
-  if (isObject(raw)) return raw
+  // Validate representable JSON values on both string and pre-parsed object paths.
+  // Note: duplicate keys already collapsed by an upstream JSON.parse cannot be
+  // detected from an object; pass raw JSON text for full duplicate-key exactness.
+  if (isObject(raw)) {
+    try {
+      return exactSnapshot(raw)
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e)
+      throw new Error(`agent-vcr/adapters/otel: tool "${tool}": gen_ai.tool.call.arguments is invalid (${detail})`)
+    }
+  }
   if (typeof raw !== 'string') {
     throw new Error(`agent-vcr/adapters/otel: tool "${tool}": gen_ai.tool.call.arguments is neither JSON text nor an object`)
   }
@@ -201,7 +227,12 @@ function parseArguments(raw: unknown, tool: string): Record<string, unknown> {
   if (!isObject(parsed)) {
     throw new Error(`agent-vcr/adapters/otel: tool "${tool}": gen_ai.tool.call.arguments is not a JSON object`)
   }
-  return parsed
+  try {
+    return parseExactArguments(raw)
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e)
+    throw new Error(`agent-vcr/adapters/otel: tool "${tool}": gen_ai.tool.call.arguments is invalid (${detail})`)
+  }
 }
 
 /**
@@ -258,6 +289,7 @@ export function traceFromOtelSpans(input: unknown, options?: OtelTraceOptions): 
     )
   }
 
+  let timestampTies = 0
   if (order === 'time') {
     if (tools.length > 1 && tools.some((s) => s.start < 0n)) {
       // Sorting an unreadable time first could put a prerequisite ahead of the call that needed it.
@@ -268,14 +300,29 @@ export function traceFromOtelSpans(input: unknown, options?: OtelTraceOptions): 
     }
     // Start time, then position in the file for spans that start in the same instant.
     tools.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.order - b.order))
+    for (let i = 1; i < tools.length; i++) {
+      if (tools[i]!.start >= 0n && tools[i]!.start === tools[i - 1]!.start) timestampTies++
+    }
   }
 
   let withoutArguments = 0
+  const callMetadata: OtelCallMetadata[] = []
   const calls = tools.map((span): ToolCallRecord => {
     const named = span.attributes['gen_ai.tool.name']
     const fromSpanName = /^execute_tool /i.test(span.name) ? span.name.slice('execute_tool '.length).trim() : ''
     const name = typeof named === 'string' && named !== '' ? named : fromSpanName
     if (name === '') throw new Error('agent-vcr/adapters/otel: an execute_tool span has no gen_ai.tool.name')
+
+    const callId = span.attributes['gen_ai.tool.call.id']
+    const agentName = span.attributes['gen_ai.agent.name']
+    const agentId = span.attributes['gen_ai.agent.id']
+    const meta: OtelCallMetadata = {
+      hasResult: span.attributes['gen_ai.tool.call.result'] !== undefined && span.attributes['gen_ai.tool.call.result'] !== null,
+    }
+    if (typeof callId === 'string' && callId !== '') meta.callId = callId
+    if (typeof agentName === 'string' && agentName !== '') meta.agentName = agentName
+    if (typeof agentId === 'string' && agentId !== '') meta.agentId = agentId
+    callMetadata.push(meta)
 
     const raw = span.attributes['gen_ai.tool.call.arguments']
     if (raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '')) {
@@ -291,7 +338,7 @@ export function traceFromOtelSpans(input: unknown, options?: OtelTraceOptions): 
     return { name, args: parseArguments(raw, name) }
   })
 
-  return { calls, withoutArguments, traceIds: ids.filter((id) => id !== '') }
+  return { calls, withoutArguments, traceIds: ids.filter((id) => id !== ''), timestampTies, callMetadata }
 }
 
 /** Parse the text of an exported span file: one JSON document, or JSON Lines. */

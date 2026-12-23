@@ -200,3 +200,46 @@ describe('scriptedGraphModel', () => {
     expect((await model.invoke())['content']).toBe('All set.')
   })
 })
+
+describe('OTel exact argument validation', () => {
+  it('rejects duplicate JSON keys and precision-losing integers in gen_ai.tool.call.arguments', () => {
+    const dupSpan = [{
+      name: 'execute_tool refund',
+      traceId: 'aa',
+      spanId: '01',
+      startTimeUnixNano: '1000',
+      attributes: {
+        'gen_ai.operation.name': 'execute_tool',
+        'gen_ai.tool.name': 'refund',
+        'gen_ai.tool.call.arguments': '{"amount":10,"amount":999}',
+      },
+    }]
+    expect(() => traceFromOtelSpans(dupSpan)).toThrow(/duplicate argument key/)
+
+    const unsafeIntSpan = [{
+      name: 'execute_tool refund',
+      traceId: 'aa',
+      spanId: '02',
+      startTimeUnixNano: '2000',
+      attributes: {
+        'gen_ai.operation.name': 'execute_tool',
+        'gen_ai.tool.name': 'refund',
+        'gen_ai.tool.call.arguments': '{"id":9007199254740993}',
+      },
+    }]
+    expect(() => traceFromOtelSpans(unsafeIntSpan)).toThrow(/inexact JSON value|precision/)
+
+    const badObjSpan = [{
+      name: 'execute_tool refund',
+      traceId: 'aa',
+      spanId: '03',
+      startTimeUnixNano: '3000',
+      attributes: {
+        'gen_ai.operation.name': 'execute_tool',
+        'gen_ai.tool.name': 'refund',
+        'gen_ai.tool.call.arguments': { id: Number.MAX_SAFE_INTEGER + 1 },
+      },
+    }]
+    expect(() => traceFromOtelSpans(badObjSpan)).toThrow(/inexact JSON value/)
+  })
+})
