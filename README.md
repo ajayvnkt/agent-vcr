@@ -1,7 +1,7 @@
 # Agent VCR
 
 <p align="center">
-  <strong>Snapshot tests for LLM tool calls.<br>Record once. Catch regressions forever. Zero live-LLM cost in CI once golden traces are committed.</strong>
+  <strong>Test what your AI agent actually does.<br>Record tool calls, replay traces offline, and catch missing checks, wrong arguments, or duplicate actions.</strong>
 </p>
 
 <p align="center">
@@ -25,6 +25,23 @@
 </p>
 
 ---
+
+## Try it without an API key
+
+Your assistant says “Request processed” whether you approve a refund or reject it. Did the refund tool actually run?
+This [OpenAI Agents SDK example](https://github.com/ajayvnkt/agent-vcr/tree/main/examples/openai-agents-js) tests both decisions using a scripted model and a simulated payment tool.
+
+With Node.js 24 or 26, run these commands from a fresh directory.
+
+```sh
+git clone --depth 1 https://github.com/ajayvnkt/agent-vcr.git
+cd agent-vcr/examples/openai-agents-js
+npm ci --ignore-scripts
+npm test
+```
+
+Both tests should pass. Agent VCR checks for zero refunds while approval is pending, exactly one matching refund after approval, and zero after rejection.
+[Try the deliberate regression](https://github.com/ajayvnkt/agent-vcr/tree/main/examples/openai-agents-js#make-the-test-catch-a-bug) to see the tool check fail while the final text still passes.
 
 ## The Problem
 
@@ -277,7 +294,8 @@ agent-vcr record --config record.config.json --out traces/my-flow.expected.json 
 
 ## Examples
 
-All examples run with `npm run build` first (uses `dist/`):
+From the repository root, build and run the examples that use the local `dist/` directory.
+The [OpenAI Agents SDK example](examples/openai-agents-js/) runs separately with its own locked dependencies and the published Agent VCR package.
 
 ```bash
 npm run build && npm run example:all
@@ -286,6 +304,7 @@ npm run build && npm run example:all
 | Example | Scenario | Key concept |
 |---|---|---|
 | [minimal](examples/minimal/) | Refund agent | Basic record → replay |
+| [OpenAI Agents SDK](examples/openai-agents-js/) | Approve or reject a refund | Check actual tool executions across a pause and resume |
 | [email-router](examples/email-router/) | Route emails by category + priority | Multi-step routing |
 | [financial-transfer](examples/financial-transfer/) | Balance → limit → transfer | High-stakes sequencing + regression demo |
 | [rag-validation](examples/rag-validation/) | Search → rerank → cite | `subsequence` mode for flexible pipelines |
@@ -582,6 +601,12 @@ that drops one of those facts — before the trajectory derails in production.
 ## Framework Adapters
 
 Agent VCR works with your existing LLM SDK. Import the adapter for your framework — no peer dependency added to Agent VCR itself.
+
+### OpenAI Agents SDK (`@openai/agents`)
+
+For agents that use `needsApproval`, record calls inside the tool's `execute` function.
+Check the trace with `assertTrace` when the runner pauses and again after resuming.
+The [runnable approval test](examples/openai-agents-js/approval.test.mjs) shows how to distinguish a requested refund from an executed one.
 
 ### OpenAI SDK
 

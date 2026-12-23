@@ -1,0 +1,10 @@
+{
+  "name": "agent-vcr-openai-approval-example",
+  "private": true,
+  "scripts": { "test": "node --test approval.test.mjs" },
+  "dependencies": {
+    "@openai/agents": "0.25.0",
+    "agent-vcr": "0.4.0",
+    "zod": "4.6.7"
+  }
+}
