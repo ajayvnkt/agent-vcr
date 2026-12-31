@@ -1,19 +1,19 @@
 # Evidence assertions for Promptfoo
 
 Use the narrow provenance and transformation-survival checks inside your existing evaluator.
-This checkout exposes `dist/promptfoo.js` and the `./promptfoo` package subpath. The adapter
-is unreleased; examples below use a local build rather than assuming a registry package.
+Install the published adapter and print the file URL that Promptfoo needs.
 
 ```sh
-rtk npm run build
+npm install agent-vcr@0.4.1
+node --input-type=module -e "console.log(import.meta.resolve('agent-vcr/promptfoo'))"
 ```
 
-In Promptfoo's configuration, use its documented JavaScript assertion route:
+Paste the printed URL into `value` in your Promptfoo configuration.
 
 ```yaml
 assert:
   - type: javascript
-    value: file:///absolute/path/to/agent-vcr/dist/promptfoo.js
+    value: file:///absolute/path/to/node_modules/agent-vcr/dist/promptfoo.js
     config:
       grounding:
         - tool: privileged_write
@@ -52,7 +52,7 @@ establish complete evidence. Missing, malformed or incomplete envelopes return `
 contracts cannot pass. A literal citation proves provenance, not authorization or semantic correctness.
 
 For VCR's compaction collector, set `captureEvidence: true`, then use
-`evidenceFromCompactedRun(run, sources, citations)` from `dist/promptfoo.js`. Capture is opt-in
+`evidenceFromCompactedRun(run, sources, citations)` from `agent-vcr/promptfoo`. Capture is opt-in
 because full context may be sensitive. It includes retained messages on both sides of the cut;
 the summarizer's output alone is insufficient. Runs without captured context are rejected by
 the conversion helper when they contain a compaction.

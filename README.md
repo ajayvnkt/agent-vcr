@@ -88,14 +88,10 @@ pnpm add agent-vcr
 yarn add agent-vcr
 ```
 
-Then, you can access the library in your code (supports both ESM and CommonJS):
+Import the library from an ES module.
 
 ```typescript
-// ESM / TypeScript
 import { ScriptedLlm, collectToolCalls } from 'agent-vcr'
-
-// CommonJS
-const { ScriptedLlm, collectToolCalls } = require('agent-vcr')
 ```
 
 **Scaffold a new project in one command:**
@@ -919,17 +915,23 @@ Full trace comparison:
 
 ## More capabilities
 
+- **[ASSAI safety regression example](examples/assai/README.md)** checks whether a denied tool call stayed blocked. It compares Agent VCR event assertions with an independent read of a synthetic ledger. Human review stays pending.
 - **[Recorded planner replay](docs/planner-replay.md)** captures application plans and checks a deterministic router with zero additional model calls. Missing planner evidence reports `UNKNOWN`.
 - **[Generic assurance APIs](docs/generic-assurance.md)** add strict counterfactual tool-return replay and token-attributed context diffs. Divergent tool paths remain inconclusive; token deltas are measurements, not cost-saving claims.
-- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Not yet released to npm; the doc describes the local-build path.
+- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Import it from `agent-vcr/promptfoo` in npm 0.4.1.
 
 ---
 
+## Available in npm 0.4.1
+
+- Record and compare traces with `record`, `validate`, and `diff`. Use `init` to scaffold a project.
+- Run offline policy checks with `init-check` and `check`. Convert OpenTelemetry spans with `from-otel`.
+- Check live behaviour with `behavior`, `fingerprint`, and `accept`.
+- Import adapters for OpenAI, Anthropic, Vercel AI, LangChain, LangGraph, and OpenTelemetry. LangGraph includes scripted replay.
+
+The [GitHub Action](action.yml) builds the CLI from the Git revision you select in your workflow.
+
 ## Roadmap
-
-Current release: trace schema v1, `compareTraces` (`exact` / `subsequence`), `ScriptedLlm`, `collectToolCalls`, CLI (`validate`, `diff`, `record`, `init`), adapters (OpenAI, Anthropic, Vercel AI, LangChain), and runnable examples under `examples/`.
-
-Not yet released to npm: `init-check`, `check` and the GitHub Action, live behaviour checks (`behavior`, `fingerprint`, `accept`), the LangGraph.js adapter with scripted replay, and the OpenTelemetry adapter (`from-otel`).
 
 Planned: arg redaction for secrets in traces; CLI flags `--forbidden-tools` / `--budget`; OpenInference span support; a native Python client; HTML diff report.
 
