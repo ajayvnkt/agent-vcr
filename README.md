@@ -915,6 +915,7 @@ Full trace comparison:
 
 ## More capabilities
 
+- **[Google ADK and OpenAI Evals examples](examples/offline-evals/README.md)** score recorded tool spans with missing data and find tool-call drift even when the final answer is correct. Replay both offline.
 - **[ASSAI safety regression example](examples/assai/README.md)** checks whether a denied tool call stayed blocked. It compares Agent VCR event assertions with an independent read of a synthetic ledger. Human review stays pending.
 - **[Recorded planner replay](docs/planner-replay.md)** captures application plans and checks a deterministic router with zero additional model calls. Missing planner evidence reports `UNKNOWN`.
 - **[Generic assurance APIs](docs/generic-assurance.md)** add strict counterfactual tool-return replay and token-attributed context diffs. Divergent tool paths remain inconclusive; token deltas are measurements, not cost-saving claims.

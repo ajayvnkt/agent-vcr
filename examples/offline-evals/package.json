@@ -1,0 +1,12 @@
+{
+  "name": "agent-vcr-offline-evals",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "demo": "node demo.mjs"
+  },
+  "dependencies": {
+    "agent-vcr": "0.4.1"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "ok": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "quoted": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "mixed_quotes": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "reversed": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "omitted": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "wrong_item": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "B",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "same_turn": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "error": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 1,
+        "status": "error"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  },
+  "limit": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      },
+      {
+        "name": "reserve",
+        "item": "A",
+        "turn": 1,
+        "status": "ok"
+      }
+    ],
+    "terminal": "limit",
+    "is_correct": false
+  },
+  "answer_wins": {
+    "version": 1,
+    "sample": "inventory",
+    "surface": "evals-8eac7a7-toy-v1",
+    "steps": [
+      {
+        "name": "lookup",
+        "item": "A",
+        "turn": 0,
+        "status": "ok"
+      }
+    ],
+    "terminal": "answered",
+    "is_correct": true
+  }
+}

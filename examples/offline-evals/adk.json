@@ -1,0 +1,189 @@
+{
+  "ok": [
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000001000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-1",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"reserved\": true}"
+      }
+    },
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"found\": true}"
+      }
+    }
+  ],
+  "reversed": [
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000001000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-1",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"found\": true}"
+      }
+    },
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"reserved\": true}"
+      }
+    }
+  ],
+  "wrong_item": [
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000001000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-1",
+        "gen_ai.tool.call.arguments": "{\"item\": \"B\"}",
+        "gen_ai.tool.call.result": "{\"reserved\": false}"
+      }
+    },
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"found\": true}"
+      }
+    }
+  ],
+  "redacted": [
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000001000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-1"
+      }
+    },
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0"
+      }
+    }
+  ],
+  "no_result": [
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000001000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "<not specified>",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}"
+      }
+    },
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"found\": true}"
+      }
+    }
+  ],
+  "tied": [
+    {
+      "name": "execute_tool reserve",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000002",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "reserve",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-1",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"reserved\": true}"
+      }
+    },
+    {
+      "name": "execute_tool lookup",
+      "traceId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "spanId": "0000000000000001",
+      "startTimeUnixNano": "1700000000000000000",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.description": "",
+        "gen_ai.tool.name": "lookup",
+        "gen_ai.tool.type": "FunctionTool",
+        "gen_ai.tool.call.id": "call-0",
+        "gen_ai.tool.call.arguments": "{\"item\": \"A\"}",
+        "gen_ai.tool.call.result": "{\"found\": true}"
+      }
+    }
+  ]
+}

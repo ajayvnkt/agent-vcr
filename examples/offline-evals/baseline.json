@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "sample": "inventory",
+  "surface": "evals-8eac7a7-toy-v1",
+  "steps": [
+    {
+      "name": "lookup",
+      "item": "A",
+      "turn": 0,
+      "status": "ok"
+    },
+    {
+      "name": "reserve",
+      "item": "A",
+      "turn": 1,
+      "status": "ok"
+    }
+  ],
+  "terminal": "answered"
+}
