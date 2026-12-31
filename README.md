@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml"><img src="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/marketplace/actions/agent-vcr-check"><img src="https://img.shields.io/badge/GitHub%20Marketplace-Agent%20VCR%20check-0969da?logo=github&logoColor=white" alt="Agent VCR check on GitHub Marketplace"></a>
   <a href="https://www.npmjs.com/package/agent-vcr"><img src="https://img.shields.io/npm/v/agent-vcr?label=npm&color=cb3837" alt="npm"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://www.npmjs.com/package/agent-vcr"><img src="https://img.shields.io/npm/dm/agent-vcr?color=blue" alt="Downloads"></a>
@@ -21,10 +22,24 @@
   <a href="#framework-adapters">Adapters</a> &bull;
   <a href="#cli">CLI</a> &bull;
   <a href="#library-api">API</a> &bull;
-  <a href="#github-actions">CI</a>
+  <a href="#check-pull-requests-with-github-actions">CI</a>
 </p>
 
 ---
+
+## Check pull requests with GitHub Actions
+
+Use [Agent VCR check](https://github.com/marketplace/actions/agent-vcr-check) to catch missing or out-of-order tool calls without calling a model. Add these steps to an Ubuntu job in your pull request workflow.
+
+```yaml
+- uses: actions/checkout@v5
+- uses: ajayvnkt/agent-vcr@v0.4.1
+  with:
+    suite: agent-vcr.suite.json
+    strict: true
+```
+
+Set `suite` to the path of your suite relative to the repository root. Strict mode also fails the job on an unapproved path. [Create your first suite and workflow](docs/check.md#start-in-one-command) if you're starting from scratch.
 
 ## Try it without an API key
 
@@ -442,7 +457,7 @@ As a GitHub Action:
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: ajayvnkt/agent-vcr@main
+- uses: ajayvnkt/agent-vcr@v0.4.1
   with:
     suite: agent-vcr.suite.json
     comment: true # needs pull-requests: write
