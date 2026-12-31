@@ -153,6 +153,8 @@ function patternName(p: ToolPattern): string {
 
 /** An argument the call itself carries. Inherited names such as `toString` or `constructor` are not arguments. */
 function ownArg(call: ToolCallRecord, key: string): unknown {
+  // Match the trace parser's empty-object default for unparsed calls that omit args.
+  if (call.args === undefined) return undefined
   return Object.prototype.hasOwnProperty.call(call.args, key) ? call.args[key] : undefined
 }
 

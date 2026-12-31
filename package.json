@@ -1,6 +1,6 @@
 {
   "name": "agent-vcr",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Reliability testing for AI agents in TypeScript — golden tool-call traces, policy assertions, multi-turn scenarios, run-to-run variance, and long-horizon context-compaction contracts.",
   "type": "module",
   "main": "dist/index.js",
