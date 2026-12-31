@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://huggingface.co/spaces/vnktajay/agent-vcr"><strong>Try the playground</strong></a> &bull;
   <a href="#the-problem">Problem</a> &bull;
   <a href="#install">Install</a> &bull;
   <a href="#quick-start-3-minutes">Quick Start</a> &bull;
@@ -42,6 +43,8 @@ Use [Agent VCR check](https://github.com/marketplace/actions/agent-vcr-check) to
 Set `suite` to the path of your suite relative to the repository root. Strict mode also fails the job on an unapproved path. [Create your first suite and workflow](docs/check.md#start-in-one-command) if you're starting from scratch.
 
 ## Try it without an API key
+
+[Open the interactive playground](https://huggingface.co/spaces/vnktajay/agent-vcr) and reject a simulated refund. Toggle the bug and run the test again. The reply stays the same, but the trace shows whether the refund went through. No installation required.
 
 Your assistant says “Request processed” whether you approve a refund or reject it. Did the refund tool actually run?
 This [OpenAI Agents SDK example](https://github.com/ajayvnkt/agent-vcr/tree/main/examples/openai-agents-js) tests both decisions using a scripted model and a simulated payment tool.
