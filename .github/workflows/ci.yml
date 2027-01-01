@@ -26,6 +26,11 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - if: matrix.node-version == 22
+        run: |
+          npm run build:playground
+          npm run build:editor
+          node --test vscode/extension.test.cjs
 
       # Validate all golden traces
       - name: Validate golden traces

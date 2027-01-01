@@ -1,0 +1,22 @@
+{
+  "name": "agent-vcr",
+  "displayName": "Agent VCR",
+  "description": "Step through recorded tool calls and compare two Agent VCR traces offline.",
+  "version": "0.5.0",
+  "publisher": "ajayvnkt",
+  "repository": {"type": "git", "url": "https://github.com/ajayvnkt/agent-vcr.git"},
+  "license": "MIT",
+  "categories": ["Testing"],
+  "engines": {"vscode": "^1.90.0"},
+  "main": "./extension.cjs",
+  "capabilities": {"untrustedWorkspaces": {"supported": true}},
+  "contributes": {
+    "commands": [
+      {"command":"agent-vcr.replay","title":"Agent VCR: Replay Trace"},
+      {"command":"agent-vcr.compare","title":"Agent VCR: Compare Two Traces"}
+    ],
+    "menus": {"editor/title":[
+      {"command":"agent-vcr.replay","when":"resourceLangId == json"}
+    ]}
+  }
+}

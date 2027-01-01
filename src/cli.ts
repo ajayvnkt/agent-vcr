@@ -11,6 +11,7 @@
  * agent-vcr accept --variants <variants.json> --trace <trace.json> --name <name>
  */
 
+import { regressionCommand } from './cli-regression.js'
 import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { parseTraceFileV1, safeParseTraceFileV1 } from './schema.js'
@@ -45,6 +46,9 @@ function usage(): string {
 ${c.bold('Agent VCR')} — snapshot tests for LLM tool calls
 
 ${c.bold('Usage:')}
+  agent-vcr generate <baseline.json> --out <run.test.mjs>
+  agent-vcr mutate <baseline.json> --test <run.test.mjs>
+  agent-vcr timeline <baseline.json> <candidate.json> --out <timeline.html>
   ${c.cyan('agent-vcr validate')} ${c.yellow('<trace.json>')}
   ${c.cyan('agent-vcr diff')}     ${c.yellow('<expected.json> <actual.json>')} [--mode exact|subsequence]
   ${c.cyan('agent-vcr record')}   --config ${c.yellow('<record.config.json>')} --out ${c.yellow('<trace.json>')} [--model <model>] [--base-url <url>]
@@ -319,6 +323,10 @@ async function main(argv: string[]): Promise<void> {
   const cmd = args[0]!
 
   try {
+    if (cmd === 'generate' || cmd === 'mutate' || cmd === 'timeline') {
+      process.exitCode = await regressionCommand(args)
+      return
+    }
     if (cmd === 'validate') {
       const p = args[1]
       if (!p) { log(`${c.red('✖')} validate: missing <trace.json>`); process.exitCode = 2; return }

@@ -15,7 +15,7 @@ import { stableStringify } from './normalize.js'
 export const CHECK_COMMENT_MARKER = '<!-- agent-vcr:check -->'
 
 const ICON: Record<CheckStatus, string> = { pass: '✅', review: '⚠️', fail: '❌', error: '❔' }
-const HEADLINE = { pass: '✅ Agent checks passed', review: '⚠️ Agent checks passed; new paths need review', fail: '❌ Agent checks failed' }
+const HEADLINE = { pass: '✅ Agent checks passed', review: '⚠️ New paths need review', fail: '❌ Agent checks failed' }
 
 function code(text: string, max = 400): string {
   // Backslashes before a pipe are dropped first: "\|" would otherwise become "\\|", which some
@@ -127,7 +127,7 @@ ol,ul{margin:0;padding-left:24px}p{margin:0 0 8px}
 
 /** A self-contained HTML page: no scripts, no external resources. */
 export function formatCheckHtml(report: CheckReport): string {
-  const title = { pass: 'Agent checks passed', review: 'Agent checks passed; new paths need review', fail: 'Agent checks failed' }[report.verdict]
+  const title = { pass: 'Agent checks passed', review: 'New paths need review', fail: 'Agent checks failed' }[report.verdict]
   return [
     '<!doctype html>',
     '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -140,4 +140,25 @@ export function formatCheckHtml(report: CheckReport): string {
     '</main></body></html>',
     '',
   ].join('\n')
+}
+
+/** Compact PR surface. Keep raw arguments, exception text and policy messages out of comments. */
+export function formatPullRequest(report: CheckReport): string {
+  const lines = [CHECK_COMMENT_MARKER, '### ' + HEADLINE[report.verdict], '', tally(report), '']
+  const changed = report.scenarios.filter(s => s.status !== 'pass')
+  for (const s of changed.slice(0, 40)) {
+    const prefix = '- ' + ICON[s.status] + ' ' + code(s.name, 100) + ' · ' + s.status
+    const d = s.divergence
+    if (!d) {
+      lines.push(prefix + (s.status === 'error' ? ' · check could not run' : ' · inspect policy report'))
+      continue
+    }
+    const label = !d.expected ? 'extra call' : !d.actual ? 'missing call' :
+      d.expected.name === d.actual.name ? 'arguments changed' : 'tool changed'
+    lines.push(prefix + ' · first difference at step ' + (d.index + 1) + ' · ' + label +
+      ' · ' + code(d.expected?.name ?? '(end)', 100) + ' → ' + code(d.actual?.name ?? '(end)', 100))
+  }
+  if (changed.length > 40) lines.push('… and ' + (changed.length - 40) + ' more.')
+  lines.push('', 'See the job summary for details. Compare fresh runs before accepting a new path.')
+  return lines.join('\n')
 }

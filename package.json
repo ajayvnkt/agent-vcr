@@ -1,7 +1,7 @@
 {
   "name": "agent-vcr",
-  "version": "0.4.1",
-  "description": "Reliability testing for AI agents in TypeScript — golden tool-call traces, policy assertions, multi-turn scenarios, run-to-run variance, and long-horizon context-compaction contracts.",
+  "version": "0.5.0",
+  "description": "Record agent tool calls, generate regression tests, mutate traces, and compare runs offline in CI.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -62,7 +62,9 @@
     "live:goal-drift": "node scripts/live/goal-drift.mjs",
     "example:live-behavior": "node examples/live-behavior/run.mjs",
     "live:behavior": "node scripts/live/behavior.mjs",
-    "example:check": "node dist/cli.js check --suite examples/check-suite/suite.json"
+    "example:check": "node dist/cli.js check --suite examples/check-suite/suite.json",
+    "build:editor": "node vscode/build.mjs",
+    "build:playground": "node playground/build.mjs"
   },
   "keywords": [
     "llm",
@@ -130,15 +132,16 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "esbuild": "0.27.4",
     "typescript": "^5.6.3",
     "vitest": "^2.1.9"
   },
   "peerDependencies": {
     "@anthropic-ai/sdk": ">=0.20.0",
     "@langchain/core": ">=0.2.0",
+    "@langchain/langgraph": ">=0.2.0",
     "ai": ">=3.0.0",
-    "openai": ">=4.0.0",
-    "@langchain/langgraph": ">=0.2.0"
+    "openai": ">=4.0.0"
   },
   "peerDependenciesMeta": {
     "@anthropic-ai/sdk": {

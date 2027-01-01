@@ -1,3 +1,5 @@
+> Historical scope of the original 0.1 client. See README.md and tests/test_sdk.py for the 0.5.0 SDK.
+
 # Python client acceptance, fixed before implementation
 
 Implement a standard-library thin client over the existing offline Node CLI; do not duplicate policy semantics or add model calls. Existing v1 traces represent tool names and JSON arguments, not success/result/ownership. Record only observed dispatches; a model proposal is not execution.

@@ -34,7 +34,7 @@ outputs:
     description: "true when the report files were written."
     value: ${{ steps.check.outputs.has-report }}
   report-dir:
-    description: Directory holding results.json, report.md and report.html.
+    description: Directory holding results.json, comment.md, report.md and report.html.
     value: ${{ steps.check.outputs.report-dir }}
 
 runs:
@@ -79,6 +79,8 @@ runs:
           cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
         else
           # No report means the suite itself could not be read. That is a failure, not a pass.
+          mkdir -p "$out"
+          printf '%s\n' '<!-- agent-vcr:check -->' '### ❌ Agent VCR could not read the suite' > "$out/comment.md"
           echo "verdict=fail" >> "$GITHUB_OUTPUT"
           echo "### ❌ Agent VCR could not read the suite" >> "$GITHUB_STEP_SUMMARY"
         fi
@@ -98,13 +100,15 @@ runs:
         GH_TOKEN: ${{ inputs.github-token }}
         GH_REPO: ${{ github.repository }}
         AVCR_PR: ${{ github.event.pull_request.number }}
-        AVCR_REPORT: ${{ steps.check.outputs.report-dir }}/report.md
+        AVCR_REPORT: ${{ steps.check.outputs.report-dir }}/comment.md
       run: |
         [ -f "$AVCR_REPORT" ] || exit 0
         # Update this action's own comment, found by its marker. Editing "the last comment by this
         # account" would overwrite another workflow's comment, since they all post as the same bot.
-        id=$(gh api "repos/$GH_REPO/issues/$AVCR_PR/comments" --paginate \
-          --jq '.[] | select(.body | startswith("<!-- agent-vcr:check -->")) | .id' | tail -n 1)
+        author=$(gh api user --jq .login 2>/dev/null) || author=''
+        if [ -z "$author" ]; then author="github-actions[bot]"; fi
+        id=$(gh api "repos/$GH_REPO/issues/$AVCR_PR/comments" --paginate | \
+          jq -r --arg author "$author" '.[] | select(.user.login == $author and (.body | startswith("<!-- agent-vcr:check -->"))) | .id' | tail -n 1)
         if [ -n "$id" ]; then
           gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F "body=@$AVCR_REPORT" > /dev/null
         else

@@ -1,0 +1,51 @@
+<svg class="art" viewBox="0 0 460 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b6b2d5"/></pattern>
+  <radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1"/></radialGradient>
+  <mask id="mist"><rect width="460" height="200" fill="url(#fade)"/></mask>
+  <linearGradient id="shell" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#47454e"/><stop offset=".47" stop-color="#2b2b33"/><stop offset="1" stop-color="#15151d"/></linearGradient>
+  <linearGradient id="sticker" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#faf8f3"/><stop offset="1" stop-color="#dfdbe3"/></linearGradient>
+  <linearGradient id="side"><stop stop-color="#292932"/><stop offset=".88" stop-color="#111018"/><stop offset="1" stop-color="#464450"/></linearGradient>
+  <pattern id="grip" width="3.4" height="3.4" patternUnits="userSpaceOnUse"><path d="M0 0v4" stroke="#10101a" stroke-width="1.5"/><path d="M1.3 0v4" stroke="#73707d" stroke-width=".6"/></pattern>
+  <filter id="shadow" x="-35%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+  <g id="screw"><circle r="3.3" fill="#15141c" stroke="#73717d" stroke-width=".6"/><path d="M-1.8 0h3.6M0-1.8v3.6" stroke="#858391" stroke-width=".9"/></g>
+  <g id="spool">
+    <circle r="23" fill="#101118" stroke="#74717e"/><circle r="19" fill="none" stroke="#5f5b69" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle r="15" fill="#bcb9ce" stroke="#49494e" stroke-width="2"/>
+    <circle r="10" fill="#17171e"/>
+    <circle r="10" stroke="#e0dfe5" fill="none" stroke-width="6" stroke-dasharray="4.47 6"/>
+    <circle r="13" stroke="#f8f7ff" fill="none" stroke-width="2"/>
+  </g>
+</defs>
+<rect width="460" height="200" fill="url(#dots)" mask="url(#mist)"/>
+<g fill="none" stroke="#9086cb" stroke-width="1.3">
+<path d="M94 59h10m-5-5v10m288 77h10m-5-5v10m-273 30h8m-4-4v8m275-147h8m-4-4v8"/>
+<path d="M54 115h40l24-24h42m176 9h53l22-22h20" stroke-dasharray="3 4"/><circle cx="50" cy="115" r="3"/><circle cx="435" cy="78" r="3"/>
+</g>
+<g transform="matrix(.99 -.15 .24 .85 118 48)">
+<rect x="5" y="16" width="234" height="143" rx="13" fill="#443385" opacity=".33" filter="url(#shadow)"/>
+<g class="tape">
+<path d="M-3 8L0 0h233l5 6 5 11v133q0 8-9 8H9l-10-10Z" fill="url(#side)" stroke="#11121a" stroke-width="2"/>
+<rect x="-2" width="241" height="149" rx="8" fill="url(#shell)" stroke="#17161f" stroke-width="2"/>
+<rect x="1" y="2" width="235" height="144" rx="6" fill="none" stroke="#6e6c76" stroke-width=".85"/>
+<rect x="10" y="10" width="217" height="101" rx="8" fill="#17171e" stroke="#61606d"/>
+<rect x="13" y="13" width="211" height="95" rx="6" fill="url(#sticker)"/>
+<rect x="19" y="19" width="22" height="21" rx="3" fill="#282734"/>
+<text x="24" y="35" fill="white" font-family="Arial,sans-serif" font-size="15" font-weight="bold">A</text>
+<text x="50" y="34" font-family="monospace" font-weight="bold" font-size="15" letter-spacing="1.1" fill="#2d2a37">AGENT VCR</text>
+<path d="M50 39h126" stroke="#888399"/><text x="181" y="34" font-size="11" font-family="monospace" font-weight="bold" fill="#332e3c">C-60</text>
+<path d="M13 45h211v13H13Z" fill="#a99bfa"/><path d="M13 58h211v13H13Z" fill="#7557e4"/><path d="M13 71h211v13H13Z" fill="#4a30b3"/><path d="M13 84h211v7H13Z" fill="#ff855f"/>
+<rect x="39" y="43" width="159" height="54" rx="24" fill="#24242c" stroke="#d6d3e4" stroke-width="1.2"/>
+<use href="#spool" x="67" y="70"/><use href="#spool" x="170" y="70"/>
+<rect x="96" y="58" width="45" height="23" rx="5" fill="#100e1c" stroke="#5b5863"/>
+<path d="M103 61h30q-5 8 0 17h-30q6-8 0-17" fill="#928aab"/>
+<path d="M98 84h41" stroke="#95909d" stroke-width="3" stroke-dasharray="1 4"/>
+<text x="118" y="105" text-anchor="middle" font-family="monospace" fill="#514e5c" letter-spacing="2" font-size="5.8">NORMAL POSITION</text>
+<path d="M44 147l10-30h129l12 30" fill="#35343e" stroke="#0b0c13" stroke-width="2"/>
+<path d="M46 147l10-28h125l11 28" fill="url(#grip)" stroke="#62616e" stroke-width=".8"/>
+<g fill="#12131a" stroke="#767180"><circle cx="66" cy="138" r="5"/><circle cx="170" cy="138" r="5"/><rect x="82" y="127" width="11" height="10" rx="3"/><rect x="144" y="127" width="11" height="10" rx="3"/></g>
+<path d="M112 138l6-10 6 10Z" fill="#17171e" stroke="#65616a"/>
+<use href="#screw" x="6" y="7"/><use href="#screw" x="231" y="7"/><use href="#screw" x="7" y="140"/><use href="#screw" x="230" y="140"/><use href="#screw" x="118" y="114"/>
+<path d="M13 120h26v13H13zm185 0h26v13h-26" fill="url(#grip)"/>
+<path d="M51 152h34m12 0h43m10 0h35" stroke="#080811" stroke-width="4"/>
+</g></g></svg>

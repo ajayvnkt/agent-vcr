@@ -141,12 +141,13 @@ Paths may point anywhere the process can read, including outside the repository.
 npx agent-vcr check --suite agent-vcr.suite.json --out-dir report
 ```
 
-`--out-dir` writes three files.
+`--out-dir` writes four files.
 
 | File | Contents |
 |---|---|
 | `results.json` | The full result: verdict, every scenario, and a sha256 of each input file |
-| `report.md` | Summary for a job summary or pull-request comment |
+| `report.md` | Detailed job summary, including inputs when paths change |
+| `comment.md` | Compact pull-request summary with tool names and the first changed step, omitting raw argument values |
 | `report.html` | Self-contained page: no scripts, no external resources |
 
 The hashes tie a report to the exact traces and policy that were judged. They
@@ -167,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: ajayvnkt/agent-vcr@main
+      - uses: ajayvnkt/agent-vcr@v0.5.0
         with:
           suite: agent-vcr.suite.json
           comment: true
@@ -187,7 +188,7 @@ Pin the action to a commit SHA instead of `main` once you depend on it.
 |---|---|
 | `verdict` | `pass`, `review` or `fail` |
 | `has-report` | `true` when the report files were written |
-| `report-dir` | Directory holding the three report files |
+| `report-dir` | Directory holding the four report files |
 
 The result is always written to the job summary. The action builds the CLI from
 its own checkout, which takes about half a minute and means it does not depend on

@@ -1,11 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
 [project]
 name = "agent-vcr-client"
-version = "0.1.0"
+version = "0.5.0"
 requires-python = ">=3.11"
-description = "Offline Python client for the Agent VCR Node engine"
-license = {text = "MIT"}
+description = "Record and regression-test agent tool dispatches in Python with optional Agent VCR CLI integration"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+keywords = ["agents", "regression", "tool-calling", "testing"]
+
+[project.urls]
+Repository = "https://github.com/ajayvnkt/agent-vcr"
+Documentation = "https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/python"
+
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -28,17 +28,41 @@
 
 ---
 
+## Would your tests catch a refund on the wrong order?
+
+In the [refund example](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/examples/regression), a test that checks tool order caught **2 of 16** synthetic changes. The generated exact regression test caught **16 of 16**. Try the [playground](https://huggingface.co/spaces/vnktajay/agent-vcr) to see which mistakes escape an order rule and download a test.
+
+Try this in an empty directory with Node 22+ and a POSIX shell.
+
+```sh
+npm install -D agent-vcr@0.5.0
+echo '{"version":1,"calls":[{"name":"verify","args":{"id":"A"}},{"name":"refund","args":{"id":"A"}}]}' > approved.json
+npx agent-vcr generate approved.json --out refund.test.mjs
+npx agent-vcr mutate approved.json --test refund.test.mjs
+echo '{"version":1,"calls":[{"name":"verify","args":{"id":"A"}},{"name":"refund","args":{"id":"B"}}]}' > candidate.json
+npx agent-vcr timeline approved.json candidate.json --out compare.html
+AGENT_VCR_TRACE=candidate.json node --test refund.test.mjs
+```
+
+The final test **should fail at step 2**. Open `compare.html` to inspect the difference. For a real regression test, record a fresh candidate from your changed application with external effects stubbed. Use synthetic data. Tool order alone cannot prove permission or success.
+
+- [Capture OpenAI Agents and Vercel AI SDK tool executions](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md) with `captureTools()`. No adapter configuration or model key is needed for the examples.
+- [Run your existing tests against changed traces](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md#exercise-your-own-checks) with the Node CLI or a boolean callback. Run only trusted tests.
+- [Record and compare in Python](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/python) or [step through traces in VS Code](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/vscode). Get both installers from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0).
+
 ## Check pull requests with GitHub Actions
 
 Use [Agent VCR check](https://github.com/marketplace/actions/agent-vcr-check) to catch missing or out-of-order tool calls without calling a model. Add these steps to an Ubuntu job in your pull request workflow.
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: ajayvnkt/agent-vcr@v0.4.1
+- uses: ajayvnkt/agent-vcr@v0.5.0
   with:
     suite: agent-vcr.suite.json
     strict: true
 ```
+
+For trusted PRs, set `comment: true` and grant `pull-requests: write` to update a compact comment with the first differing step. Comments omit argument values. Job summaries and artifacts can include them.
 
 Set `suite` to the path of your suite relative to the repository root. Strict mode also fails the job on an unapproved path. [Create your first suite and workflow](docs/check.md#start-in-one-command) if you're starting from scratch.
 
@@ -460,7 +484,7 @@ As a GitHub Action:
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: ajayvnkt/agent-vcr@v0.4.1
+- uses: ajayvnkt/agent-vcr@v0.5.0
   with:
     suite: agent-vcr.suite.json
     comment: true # needs pull-requests: write
@@ -937,11 +961,11 @@ Full trace comparison:
 - **[ASSAI safety regression example](examples/assai/README.md)** checks whether a denied tool call stayed blocked. It compares Agent VCR event assertions with an independent read of a synthetic ledger. Human review stays pending.
 - **[Recorded planner replay](docs/planner-replay.md)** captures application plans and checks a deterministic router with zero additional model calls. Missing planner evidence reports `UNKNOWN`.
 - **[Generic assurance APIs](docs/generic-assurance.md)** add strict counterfactual tool-return replay and token-attributed context diffs. Divergent tool paths remain inconclusive; token deltas are measurements, not cost-saving claims.
-- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Import it from `agent-vcr/promptfoo` in npm 0.4.1.
+- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Import it from `agent-vcr/promptfoo` in npm 0.5.0.
 
 ---
 
-## Available in npm 0.4.1
+## Available in npm 0.5.0
 
 - Record and compare traces with `record`, `validate`, and `diff`. Use `init` to scaffold a project.
 - Run offline policy checks with `init-check` and `check`. Convert OpenTelemetry spans with `from-otel`.
@@ -1057,4 +1081,4 @@ their own provenance; the importer does not manufacture missing spans.
 
 ## Python client
 
-A source-installable [Python client](python/README.md) writes observed traces and invokes the existing offline check/OpenTelemetry engine. Node is required; no live calls or package release.
+The [Python SDK](python/README.md) records and compares dispatches locally. The optional policy and OpenTelemetry client uses the Node engine.

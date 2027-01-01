@@ -1,33 +1,41 @@
-# Python client (source install; Node required)
+# Agent VCR Python SDK
 
-Install with `python -m pip install ./python` from this checkout. Build the pinned
-Node engine with `npm ci --include=dev && npm run build`. This is a thin offline
-client of the existing engine, not another policy implementation. No package has
-been released. Python 3.11+, Node 18+.
+Python 3.11 or newer. Install the wheel from [GitHub releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0) with `python -m pip install agent_vcr_client-0.5.0-py3-none-any.whl` or use `python -m pip install ./python` from the repository root.
+
+## Record and compare in Python
 
 ```python
-from agent_vcr import Client, Recorder
-r = Recorder("support lookup")
-# Call after the executor actually dispatches the tool, not after model proposal.
-r.record("lookup", {"account": "synthetic-1"})
-r.write("new-trace.json")  # refuses overwrite
-client = Client(("node", "/absolute/checkout/dist/cli.js"), timeout=30)
-result = client.check("suite.json")  # existing VCR suite schema
-assert result.passed, result.report
-client.from_otel("spans.json", "new-trace-from-spans.json")
+from agent_vcr import Recorder, assert_run, load_trace
+
+recorder = Recorder("support lookup")
+
+@recorder.tool("lookup")
+def lookup(order_id):
+    return {"refundable": True}  # offline fake
+
+lookup("synthetic-1")
+expected = {"version": 1, "calls": [{"name": "lookup", "args": {"order_id": "synthetic-1"}}]}
+assert_run(expected, recorder.trace())
+recorder.write("run.json")  # exclusive create
+assert_run(expected, load_trace("run.json"))
 ```
 
-`check` returns the full native report with counts and verdict, including review,
-policy failure and scenario errors. Strict review refusal is the default. Missing
-engine/report and timeout raise `ClientError`; they never become a pass. Caller
-chooses a trusted pinned executable; there is no automatic download or model call.
-Outputs use exclusive creation. Check reports are returned in memory; persist them
-explicitly if needed. Recording snapshots caller JSON, preserving dispatch order.
+Use a fresh recorder per run. Decorate ordinary functions or coroutines with named JSON parameters. The wrapper records the bound arguments including defaults immediately before invocation, even for a tool that later raises. For methods, generators, variadic arguments or SDK-specific context objects, call `recorder.record(name, sanitized_args)` explicitly at dispatch. Traces may contain private data. Use synthetic fixtures and string IDs.
 
-V1 contains tool names and arguments only: no results, success, identity proof,
-replay of side effects, or authorization enforcement. A Python wrapper around
-provider proposals does not prove execution. For actual results/state assertions,
-use independent executor/backend observation. Python live-provider adapters and a
-native Python replay engine are not included. Policy evaluation still uses Node.
+`assert_run` checks the exact ordered list of names and argument objects. Metadata, recorded responses and approval outcomes are outside this comparison. A v1 trace cannot establish successful execution. No Node installation is needed for these operations.
 
-Offline checks: `PYTHONPATH=python/src python -m unittest discover -s python/tests`.
+## Optional policy checks
+
+Install the matching Node engine with `npm install -D agent-vcr@0.5.0` in a trusted project.
+
+```python
+from agent_vcr import Client
+client = Client(("node", "./node_modules/agent-vcr/dist/cli.js"), timeout=30)
+result = client.check("suite.json")
+assert result.passed, result.report
+client.from_otel("spans.json", "imported.json")
+```
+
+The existing [suite format](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/check.md) supports golden traces, policy failures, reviews and scenario errors. The client raises ClientError for unavailable engines, missing evidence or timeouts. It never downloads or runs a model.
+
+For the full test suite run `npm ci && npm run build`, install the wheel and run `python -m unittest discover -s python/tests -v` at the repository root.

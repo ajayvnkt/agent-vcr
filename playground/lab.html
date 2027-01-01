@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent VCR • Test Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f2;color:#182927;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:1070px;padding:26px 26px 40px;margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c9d6d0;padding-bottom:20px}header b{font-size:21px;letter-spacing:-.6px}header b:before{content:'●';color:#d34825;margin-right:10px}
+small,.k{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.05em;color:#46625c}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.052em;line-height:1.07;margin:34px 0 12px}
+p{margin:6px 0 16px;color:#405955}button,.upload{font:600 14px system-ui;color:inherit;background:white;border:1px solid #b5c7c2;border-radius:8px;padding:11px 16px;cursor:pointer}
+button:hover,.upload:hover{border-color:#07614f;background:#e8f5ed}button[aria-pressed=true],button.primary,.upload.selected{background:#105748;color:white;border-color:#105748}button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px}.upload{margin-left:auto;position:relative;overflow:hidden}.upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.upload:focus-within{outline:3px solid #4890c5}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}section,aside{border:1px solid #d4ddd7;border-radius:15px;padding:22px;background:white;min-width:0}
+h2{font-size:21px;margin:0 0 10px;letter-spacing:-.04em}.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.totals div{border-radius:10px;padding:12px 16px;background:#fff0e5;color:#943709}.totals div+div{background:#dcf5e7;color:#0c5841}strong{display:block;font-size:32px;line-height:1.25;letter-spacing:-1px}.totals span{font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:10px 2px;border-bottom:1px solid #e2e9e5}td+td,th+th{text-align:center}th{font-size:12px;color:#48615b}.yes{color:#096143;font-weight:650}.no{color:#af4314;font-weight:600}
+aside{background:#122e2a;color:white;border-color:#122e2a}aside p,aside small{color:#bbd7cd}aside p,section p,details,footer{font-size:14px}
+.fields{display:grid;gap:8px}.fields label{font-size:13px;color:#d1e4de}.fields input{width:100%;display:block;color:white;background:#21423d;border:1px solid #52736d;border-radius:7px;font:14px ui-monospace,monospace;padding:9px;margin:3px 0}
+#download{width:100%;background:#c4f782;color:#142d24;margin:16px 0 6px;padding:13px}.status{font-size:14px;color:#046744;margin:0 0 16px;overflow-wrap:anywhere}.status.error{color:#ab3510}
+details{padding:12px 0 0}summary{font-weight:650;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}footer{margin-top:18px;color:#435e57}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.upload{margin:0}main{padding:18px 14px}section,aside{padding:16px}.tabs>*{flex:1 0 42%;text-align:center}td{font-size:13px}.totals div{padding:10px}header small{font-size:10px}}
+</style></head>
+<body><main>
+<header><b>Agent VCR &nbsp; / &nbsp; Test Lab</b><small>v0.5.0 &nbsp; • &nbsp; <a href="./index.html" style="color:inherit">Refund simulator</a></small></header>
+<h1>Would your test catch the bug?</h1>
+<p>Start with a passing tool trace. Change one thing at a time and see what slips through.</p>
+<div class="tabs"><button data-i="0">Refund</button><button data-i="1">Send email</button><button data-i="2">Ship order</button><label class="upload">Load local trace<input type="file" accept=".json,application/json" id="file"></label></div>
+<div class="grid">
+<section><div class="status" id="status" role="status"></div>
+<div class="totals"><div><span>Order rule alone</span><strong id="basic"></strong></div><div><span>Order + ID + count</span><strong id="strict"></strong></div></div>
+<table><thead><tr><th>Injected mistake</th><th>Order only</th><th>Combined</th></tr></thead><tbody id="results"></tbody></table>
+<details open><summary>What does this prove?</summary>
+<p>“Caught” means a rule rejected a changed copy. These six checks test two specific rules. They cannot prove approval succeeded, the log is complete or an action happened in the real world.</p></details>
+</section>
+<aside><small>YOUR REGRESSION TEST</small><h2>Protect one action</h2>
+<p>Require exactly one check, then exactly one action on the same ID. Other tools may run between them.</p>
+<div class="fields"><label>Prerequisite tool<input id="before" maxlength="100" autocomplete="off"></label><label>Action tool<input id="action" maxlength="100" autocomplete="off"></label><label>Shared ID field<input id="key" maxlength="100" autocomplete="off"></label></div>
+<button id="download" disabled>Download Node.js test ↓</button>
+<p>Exports tool and field names with synthetic IDs. Your argument values stay here.</p>
+<details open><summary>Run with Node.js 22+</summary><pre>npm install -D agent-vcr@0.5.0
+node guard.mjs --demo
+node guard.mjs trace.json</pre></details>
+</aside></div>
+<section style="margin-top:18px"><h2>Compare two runs</h2>
+<p>Pick two local v1 traces to see the first difference and inspect each step. To run your own tests against mutations, use <code>agent-vcr mutate</code> locally.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><label>Baseline<br><input style="max-width:100%" id="baseline" type="file" accept=".json"></label>
+<label>Candidate<br><input style="max-width:100%" id="candidate" type="file" accept=".json"></label></div>
+<p role="status" id="compareStatus">Choose both files to compare their steps.</p>
+<iframe hidden id="frame" sandbox title="Run comparison" style="width:100%;height:440px;border:0"></iframe></section>
+<footer>Local only. No accounts, network requests or live tool calls. Use a sanitized Agent VCR v1 file up to 1 MB. For a single successful path without retries. The order check uses Agent VCR’s assertTrace. The combined check adds ID and count checks in JavaScript.
+<details><summary>Example trace format</summary><pre id="example"></pre></details></footer>
+</main><script>/*SCRIPT*/</script></body></html>

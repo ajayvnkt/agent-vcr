@@ -4,6 +4,9 @@ No model calls, shell execution, install-on-demand or policy reimplementation.
 V1 captures observed tool dispatch names/arguments, not outcomes or ownership.
 """
 from dataclasses import dataclass
+from decimal import Decimal
+from functools import wraps
+import inspect
 import json
 import hashlib
 import math
@@ -20,8 +23,13 @@ class ClientError(RuntimeError):
 def _json(value):
     # Freeze caller-owned data and reject non-JSON values / nonfinite numbers.
     def validate(v):
-        if v is None or type(v) in (str, bool, int): return
-        if type(v) is float and math.isfinite(v): return
+        if v is None or type(v) in (str, bool): return
+        if type(v) in (int, float):
+            if type(v) is float and (not math.isfinite(v) or (v == 0 and math.copysign(1, v) < 0)):
+                raise ValueError("inexact number")
+            if abs(v) >= 2**53:
+                raise ValueError("use strings for large IDs")
+            return
         if type(v) is list:
             for item in v: validate(item)
             return
@@ -29,8 +37,21 @@ def _json(value):
             for item in v.values(): validate(item)
             return
         raise ValueError("finite JSON values and string keys required")
+    # JavaScript enumerates array-index property names before other keys.
+    def key_order(key):
+        if len(key) <= 10 and key.isascii() and key.isdigit() and str(int(key)) == key:
+            return min(int(key), 2**32 - 1)
+        return 2**32 - 1
+
+    def portable(v):
+        if type(v) is dict:
+            return {key: portable(v[key]) for key in sorted(v, key=key_order)}
+        if type(v) is list:
+            return [portable(x) for x in v]
+        return v
+
     validate(value)
-    return json.dumps(value, allow_nan=False, ensure_ascii=True)
+    return json.dumps(portable(value), allow_nan=False, ensure_ascii=True)
 
 
 def _scenario(case, expected):
@@ -62,12 +83,38 @@ class Recorder:
     def record(self, name: str, arguments: dict[str, Any]) -> None:
         if not isinstance(name, str) or not name.strip() or type(arguments) is not dict:
             raise ValueError("nonempty tool name and argument object required")
+        if "__proto__" in arguments:
+            raise ValueError("reserved argument key")
         self._calls.append(json.loads(_json({"name": name, "args": arguments})))
 
-    def write(self, path: str | Path) -> Path:
-        data = {"version": 1, "calls": self._calls}
+    def tool(self, name: str):
+        """Wrap a synchronous or async tool. Capture bound inputs before execution."""
+        def decorate(fn):
+            signature = inspect.signature(fn)
+            def observe(args, kwargs):
+                bound = signature.bind(*args, **kwargs)
+                bound.apply_defaults()
+                self.record(name, dict(bound.arguments))
+            if inspect.iscoroutinefunction(fn):
+                @wraps(fn)
+                async def invoke_async(*args, **kwargs):
+                    observe(args, kwargs)
+                    return await fn(*args, **kwargs)
+                return invoke_async
+            @wraps(fn)
+            def invoke(*args, **kwargs):
+                observe(args, kwargs)
+                return fn(*args, **kwargs)
+            return invoke
+        return decorate
+
+    def trace(self) -> dict:
+        data = {"version": 1, "calls": json.loads(_json(self._calls))}
         if self.scenario is not None: data["scenario"] = self.scenario
-        text = _json(data)
+        return data
+
+    def write(self, path: str | Path) -> Path:
+        text = _json(self.trace())
         path = Path(path)
         with path.open("x", encoding="utf-8") as f: f.write(text + "\n")
         return path
@@ -160,3 +207,54 @@ class Client:
         except (ValueError, KeyError, TypeError) as exc:
             raise ClientError("VCR returned an invalid trace") from exc
         return recorder.write(destination)
+
+
+def _calls(trace):
+    if (type(trace) is not dict or type(trace.get("version")) is not int
+            or trace["version"] != 1 or type(trace.get("calls")) is not list):
+        raise ValueError("expected v1 trace")
+    r = Recorder(trace.get("scenario"))
+    for call in trace["calls"]:
+        if type(call) is not dict:
+            raise ValueError("expected tool call")
+        r.record(call.get("name"), call.get("args", {}))
+    return r.trace()["calls"]
+
+
+def load_trace(path: str | Path) -> dict:
+    """Read a v1 trace without silently merging keys or rounding distinct IDs."""
+    def unique(pairs):
+        value = dict(pairs)
+        if len(value) != len(pairs):
+            raise ValueError("duplicate key")
+        return value
+    def number(text):
+        value = float(text)
+        if not math.isfinite(value) or Decimal(text) != Decimal(str(value)):
+            raise ValueError("numeric precision loss")
+        if value == 0 and text.startswith("-"):
+            raise ValueError("negative zero")
+        return int(value) if value.is_integer() else value
+    data = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique,
+                      parse_int=number, parse_float=number, parse_constant=number)
+    _json(data)
+    data_calls = _calls(data)
+    return {**data, "calls": data_calls}
+
+
+def assert_run(expected: dict, actual: dict) -> None:
+    """Compare tool calls in order, ignoring object key order and trace metadata."""
+    left, right = _calls(expected), _calls(actual)
+    if len(left) != len(right):
+        raise AssertionError(f"expected {len(left)} calls, saw {len(right)}")
+    def canonical(value):
+        if type(value) is float and value.is_integer():
+            return int(value)
+        if type(value) is dict:
+            return {k: canonical(v) for k, v in value.items()}
+        if type(value) is list:
+            return [canonical(v) for v in value]
+        return value
+    for step, (a, b) in enumerate(zip(left, right), start=1):
+        if json.dumps(canonical(a), sort_keys=True) != json.dumps(canonical(b), sort_keys=True):
+            raise AssertionError(f"tool or arguments changed at step {step}")

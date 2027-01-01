@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Refund playground · Agent VCR</title>
+<style>/* style */</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect y="1" width="34" height="24" rx="6" fill="#6344dc"/><rect x="5" y="6" width="24" height="10" rx="5" fill="white"/><circle cx="10" cy="11" r="3" fill="#6344dc"/><circle cx="24" cy="11" r="3" fill="#6344dc"/><path d="M9 21l1-2h14l1 2" fill="white"/></svg>Agent VCR</div>
+  <span class="path">Playground</span>
+  <nav><button id="help"><i data-icon="help"></i>How it works</button><a class="git" href="https://github.com/ajayvnkt/agent-vcr" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="arrow"></i></a></nav>
+</div></header>
+<main class="wrap">
+  <a href="./lab.html" style="display:block;color:#352190;background:#eeebff;border-radius:12px;padding:14px 18px;margin-top:16px;font-weight:600">New in 0.5.0 &nbsp; / &nbsp; Try six mutations, compare traces and export a test →</a>
+  <section class="hero">
+    <div><h1>Test a refund agent</h1>
+    <p>The agent always replies “Request processed.”<br> Can your test tell if it actually issued a refund?</p></div>
+    <!-- tape -->
+  </section>
+  <div class="workspace">
+    <form id="settings" class="panel">
+      <div class="heading"><h2><i data-icon="sliders"></i>Test setup</h2><button id="resetSetup" type="button"><i data-icon="reset"></i>Reset</button></div>
+      <div class="request"><span class="glyph"><i data-icon="receipt"></i></span><div>Refund request<small>Order A</small></div><b>$25.00</b></div>
+      <fieldset>
+        <legend>Your decision</legend>
+        <div class="choices">
+          <label><input type="radio" name="decision" value="approve"><span><i data-icon="check"></i>Approve</span></label>
+          <label><input type="radio" name="decision" value="reject" checked><span><i data-icon="x"></i>Reject</span></label>
+        </div>
+      </fieldset>
+      <div class="inject"><label for="inject"><i data-icon="bug"></i>Inject a bug</label>
+      <input type="checkbox" role="switch" id="inject" checked></div>
+      <div class="picker"><select id="bug" aria-label="Bug to inject">
+        <option value="ignore">Ignore rejection</option>
+        <option value="early">Refund before decision</option>
+        <option value="duplicate">Duplicate approved refund</option>
+        <option value="amount">Refund the wrong amount</option>
+      </select><i data-icon="down"></i></div>
+      <div class="runspace"><button class="run" id="run" type="submit"><i data-icon="play"></i>Run test</button></div>
+    </form>
+    <section class="panel monitor" id="monitor" aria-label="Run results">
+      <div class="heading"><h2><i data-icon="terminal"></i>Execution trace</h2><span id="counter"></span></div>
+      <div class="toolbar">
+        <div class="views" aria-label="Display" role="group">
+          <button data-view="events" aria-pressed="true">Timeline</button>
+          <button data-view="json" aria-pressed="false">JSON</button>
+          <button data-view="code" aria-pressed="false">Test code</button>
+        </div>
+        <button id="copy" title="Copy timeline" aria-label="Copy timeline"><i data-icon="copy"></i><span>Copy</span></button>
+      </div>
+      <div class="screen" id="screen">
+        <ol id="events" aria-label="Simulated execution"></ol>
+        <pre id="output" tabindex="0" hidden></pre>
+      </div>
+      <div class="checks" aria-live="polite" aria-atomic="true" id="checks"></div>
+    </section>
+  </div>
+  <footer><span><i data-icon="shield"></i>Local simulation <em>·</em> No API key <em>·</em> No real payments</span>
+    <a href="https://github.com/ajayvnkt/agent-vcr/tree/main/examples/openai-agents-js" target="_blank" rel="noopener">Try the OpenAI Agents SDK example <i data-icon="arrow"></i></a>
+  </footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="heading"><h2 id="guideTitle">How it works</h2><form method="dialog"><button aria-label="Close" autofocus><i data-icon="x"></i></button></form></div>
+  <p>This scripted agent simulates a $25 refund. Agent VCR checks its recorded tool calls in your browser. No model, API key or payment service is involved.</p>
+  <ol>
+    <li><b>Reject the refund</b> with “Ignore rejection” on. The reply passes, but the refund tool runs anyway.</li>
+    <li><b>Turn off the bug</b> and run again. The reply stays the same. This time the agent honors your decision.</li>
+    <li><b>Approve</b> with “Refund before decision” enabled. The amount and call count look right, but Agent VCR catches the early call at the first checkpoint.</li>
+  </ol>
+  <p>Inspect <b>JSON</b> for both snapshots, or copy <b>Test code</b> into a Node.js file named <code>refund.mjs</code>. Run <code>npm install agent-vcr@0.5.0</code> and <code>node refund.mjs</code>. The assertion will fail for a broken run.</p>
+</dialog>
+<script>/* app */</script>
+</body></html>

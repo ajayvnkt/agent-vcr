@@ -161,7 +161,7 @@ export {
 // ── check: the deterministic gate over recorded runs ──────────────────────────
 export { parseCheckSuite, runCheck } from './check.js'
 export type { CheckInput, CheckReport, CheckScenario, CheckScenarioResult, CheckStatus, CheckSuite, RunCheckOptions } from './check.js'
-export { CHECK_COMMENT_MARKER, formatCheckHtml, formatCheckMarkdown } from './check-report.js'
+export { CHECK_COMMENT_MARKER, formatCheckHtml, formatCheckMarkdown, formatPullRequest } from './check-report.js'
 export { policyHasRules, rateInterval } from './behavior.js'
 export { buildStarterPolicy, scaffoldCheck, unexercisedRuleTools } from './scaffold.js'
 export type { ScaffoldOptions, ScaffoldResult, StarterPolicyOptions } from './scaffold.js'
@@ -173,3 +173,8 @@ export type { ContextComponents, ContextTokenizer, ComponentDelta, ContextDiff }
 export type { CounterfactualOptions, CounterfactualResult, RecordedToolReturn } from './counterfactual.js'
 export type { GroundingSource, GroundingCitation, GroundingRule, EvidenceFailure,
   TransformationEvent, SurvivalRule } from './evidence.js'
+
+export { captureTools } from './capture.js'
+export { generateTest, parseRun, regressionSnapshot, testMutations } from './regression.js'
+export type { MutationReport, TraceJudge } from './regression.js'
+export { compareTimeline, timelineHtml } from './timeline.js'

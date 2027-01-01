@@ -20,3 +20,8 @@ outputs/
 __pycache__/
 *.egg-info/
 python/build/
+
+# Generated VS Code extension bundles
+vscode/extension.cjs
+vscode/LICENSE
+*.vsix

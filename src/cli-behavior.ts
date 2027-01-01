@@ -23,7 +23,7 @@ import { changedComponents, fingerprintInputs } from './fingerprint.js'
 import { noToolSpansHint, parseOtelExport, traceFromOtelSpans } from './adapters/otel.js'
 import { runCheck } from './check.js'
 import { scaffoldCheck } from './scaffold.js'
-import { formatCheckHtml, formatCheckMarkdown } from './check-report.js'
+import { formatCheckHtml, formatCheckMarkdown, formatPullRequest } from './check-report.js'
 import type { BehaviorFingerprintV1 } from './fingerprint.js'
 import {
   loadFingerprintFile,
@@ -197,8 +197,9 @@ export async function cmdCheck(args: string[], log: (s: string) => void): Promis
     await mkdir(outDir, { recursive: true })
     await writeFile(join(outDir, 'results.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8')
     await writeFile(join(outDir, 'report.md'), `${formatCheckMarkdown(report)}\n`, 'utf8')
+    await writeFile(join(outDir, 'comment.md'), formatPullRequest(report), 'utf8')
     await writeFile(join(outDir, 'report.html'), formatCheckHtml(report), 'utf8')
-    log(`wrote ${join(outDir, 'results.json')}, report.md, report.html`)
+    log(`wrote ${join(outDir, 'results.json')}, comment.md, report.md, report.html`)
   }
   if (report.verdict === 'fail') return EXIT.changed
   if (report.verdict === 'review' && flags.has('--strict')) return EXIT.changed
