@@ -1,6 +1,12 @@
 # Agent VCR Python SDK
 
-Python 3.11 or newer. Install the wheel from [GitHub releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0) with `python -m pip install agent_vcr_client-0.5.0-py3-none-any.whl` or use `python -m pip install ./python` from the repository root.
+With Python 3.11 or newer, install [agent-vcr-client from PyPI](https://pypi.org/project/agent-vcr-client/).
+
+```sh
+python -m pip install agent-vcr-client
+```
+
+You can also install the wheel from [GitHub releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0) with `python -m pip install agent_vcr_client-0.5.0-py3-none-any.whl` or use `python -m pip install ./python` from the repository root.
 
 ## Record and compare in Python
 

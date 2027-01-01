@@ -8,6 +8,7 @@
   <a href="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml"><img src="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/marketplace/actions/agent-vcr-check"><img src="https://img.shields.io/badge/GitHub%20Marketplace-Agent%20VCR%20check-0969da?logo=github&logoColor=white" alt="Agent VCR check on GitHub Marketplace"></a>
   <a href="https://www.npmjs.com/package/agent-vcr"><img src="https://img.shields.io/npm/v/agent-vcr?label=npm&color=cb3837" alt="npm"></a>
+  <a href="https://pypi.org/project/agent-vcr-client/"><img src="https://img.shields.io/pypi/v/agent-vcr-client?label=PyPI&amp;color=3775A9&amp;logo=pypi&amp;logoColor=white" alt="Agent VCR Python client on PyPI"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://www.npmjs.com/package/agent-vcr"><img src="https://img.shields.io/npm/dm/agent-vcr?color=blue" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-green" alt="Node.js">
@@ -16,7 +17,8 @@
 <p align="center">
   <a href="https://huggingface.co/spaces/vnktajay/agent-vcr"><strong>Try the playground</strong></a> &bull;
   <a href="#the-problem">Problem</a> &bull;
-  <a href="#install">Install</a> &bull;
+  <a href="#install">Node.js</a> &bull;
+  <a href="#python-client">Python</a> &bull;
   <a href="#quick-start-3-minutes">Quick Start</a> &bull;
   <a href="#record-mode">Record</a> &bull;
   <a href="#examples">Examples</a> &bull;
@@ -48,7 +50,33 @@ The final test **should fail at step 2**. Open `compare.html` to inspect the dif
 
 - [Capture OpenAI Agents and Vercel AI SDK tool executions](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md) with `captureTools()`. No adapter configuration or model key is needed for the examples.
 - [Run your existing tests against changed traces](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md#exercise-your-own-checks) with the Node CLI or a boolean callback. Run only trusted tests.
-- [Record and compare in Python](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/python) or [step through traces in VS Code](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/vscode). Get both installers from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0).
+- [Step through traces in VS Code](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/vscode) with the installer from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0).
+
+## Python client
+
+With Python 3.11 or newer, install [agent-vcr-client from PyPI](https://pypi.org/project/agent-vcr-client/).
+
+```sh
+python -m pip install agent-vcr-client
+```
+
+Record a simulated refund and check which order it targeted. This example runs offline without Node.js or an API key.
+
+```python
+from agent_vcr import Recorder, assert_run
+
+recorder = Recorder("refund test")
+
+@recorder.tool("refund")
+def refund(order_id):
+    return {"status": "simulated"}
+
+refund("A")
+expected = {"version": 1, "calls": [{"name": "refund", "args": {"order_id": "A"}}]}
+assert_run(expected, recorder.trace())
+```
+
+The check passes silently. Change only the call to `refund("B")` and run it again to catch the wrong order. The [Python SDK guide](python/README.md) covers saving traces and running optional policy checks with the Node.js engine.
 
 ## Check pull requests with GitHub Actions
 
@@ -120,7 +148,7 @@ With Agent VCR:        prompt change → CI fails → you fix it before merging
 
 ## Install
 
-Install the package via your preferred package manager:
+For Python, see [Python client](#python-client). For Node.js, choose your package manager.
 
 ```bash
 npm install agent-vcr
@@ -976,7 +1004,7 @@ The [GitHub Action](action.yml) builds the CLI from the Git revision you select 
 
 ## Roadmap
 
-Planned: arg redaction for secrets in traces; CLI flags `--forbidden-tools` / `--budget`; OpenInference span support; a native Python client; HTML diff report.
+Planned: arg redaction for secrets in traces; CLI flags `--forbidden-tools` / `--budget`; OpenInference span support; HTML diff report.
 
 ---
 
@@ -1078,7 +1106,3 @@ name/order-only projection cannot establish authorization or entity ownership.
 An empty projection requires an explicit expected empty golden; it is not a
 policy pass by default. Audit projections are application-specific and must carry
 their own provenance; the importer does not manufacture missing spans.
-
-## Python client
-
-The [Python SDK](python/README.md) records and compares dispatches locally. The optional policy and OpenTelemetry client uses the Node engine.
