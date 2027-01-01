@@ -48,6 +48,7 @@ ${c.bold('Agent VCR')} — snapshot tests for LLM tool calls
 ${c.bold('Usage:')}
   agent-vcr generate <baseline.json> --out <run.test.mjs>
   agent-vcr mutate <baseline.json> --test <run.test.mjs>
+  agent-vcr diagnose <baseline.json> <candidate.json> [--test <run.test.mjs>]
   agent-vcr timeline <baseline.json> <candidate.json> --out <timeline.html>
   ${c.cyan('agent-vcr validate')} ${c.yellow('<trace.json>')}
   ${c.cyan('agent-vcr diff')}     ${c.yellow('<expected.json> <actual.json>')} [--mode exact|subsequence]
@@ -323,7 +324,7 @@ async function main(argv: string[]): Promise<void> {
   const cmd = args[0]!
 
   try {
-    if (cmd === 'generate' || cmd === 'mutate' || cmd === 'timeline') {
+    if (cmd === 'generate' || cmd === 'mutate' || cmd === 'diagnose' || cmd === 'timeline') {
       process.exitCode = await regressionCommand(args)
       return
     }

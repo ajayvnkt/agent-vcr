@@ -34,12 +34,12 @@
 
 ## Would your tests catch a refund on the wrong order?
 
-In the [refund example](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/examples/regression), a test that checks tool order caught **2 of 16** synthetic changes. The generated exact regression test caught **16 of 16**. Try the [playground](https://huggingface.co/spaces/vnktajay/agent-vcr) to see which mistakes escape an order rule and download a test.
+In the [refund example](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.1/examples/regression), a test that checks tool order caught **2 of 16** synthetic changes. The generated exact regression test caught **16 of 16**. Try the [playground](https://huggingface.co/spaces/vnktajay/agent-vcr) to see which mistakes escape an order rule and download a test.
 
 Try this in an empty directory with Node 22+ and a POSIX shell.
 
 ```sh
-npm install -D agent-vcr@0.5.0
+npm install -D agent-vcr@0.5.1
 echo '{"version":1,"calls":[{"name":"verify","args":{"id":"A"}},{"name":"refund","args":{"id":"A"}}]}' > approved.json
 npx agent-vcr generate approved.json --out refund.test.mjs
 npx agent-vcr mutate approved.json --test refund.test.mjs
@@ -50,8 +50,9 @@ AGENT_VCR_TRACE=candidate.json node --test refund.test.mjs
 
 The final test **should fail at step 2**. Open `compare.html` to inspect the difference. For a real regression test, record a fresh candidate from your changed application with external effects stubbed. Use synthetic data. Tool order alone cannot prove permission or success.
 
-- [Capture OpenAI Agents and Vercel AI SDK tool executions](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md) with `captureTools()`. No adapter configuration or model key is needed for the examples.
-- [Run your existing tests against changed traces](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md#exercise-your-own-checks) with the Node CLI or a boolean callback. Run only trusted tests.
+- [Capture OpenAI Agents and Vercel AI SDK tool executions](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.1/docs/regression.md) with `captureTools()`. No adapter configuration or model key is needed for the examples.
+- [Run your existing tests against changed traces](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.1/docs/regression.md#exercise-your-own-checks) with the Node CLI or a boolean callback. Run only trusted tests.
+- [Diagnose a failing run](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.1/docs/regression.md#diagnose-a-failing-run) with `npx agent-vcr diagnose approved.json candidate.json`. Try one argument correction at a time to see which changes make your test pass.
 - [Step through traces in VS Code](#vs-code) or compare two recordings side by side.
 
 ## Python client
@@ -1009,12 +1010,13 @@ Full trace comparison:
 - **[ASSAI safety regression example](examples/assai/README.md)** checks whether a denied tool call stayed blocked. It compares Agent VCR event assertions with an independent read of a synthetic ledger. Human review stays pending.
 - **[Recorded planner replay](docs/planner-replay.md)** captures application plans and checks a deterministic router with zero additional model calls. Missing planner evidence reports `UNKNOWN`.
 - **[Generic assurance APIs](docs/generic-assurance.md)** add strict counterfactual tool-return replay and token-attributed context diffs. Divergent tool paths remain inconclusive; token deltas are measurements, not cost-saving claims.
-- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Import it from `agent-vcr/promptfoo` in npm 0.5.0.
+- **[Promptfoo assertion adapter](docs/promptfoo.md)** checks argument provenance and information survival across context transformations inside an existing Promptfoo evaluator. Missing or unexercised evidence cannot pass. Import it from `agent-vcr/promptfoo` in npm 0.5.1.
 
 ---
 
-## Available in npm 0.5.0
+## Available in npm 0.5.1
 
+- Use `diagnose` or `diagnoseArguments()` to test individual argument corrections against a failing trace.
 - Record and compare traces with `record`, `validate`, and `diff`. Use `init` to scaffold a project.
 - Run offline policy checks with `init-check` and `check`. Convert OpenTelemetry spans with `from-otel`.
 - Check live behaviour with `behavior`, `fingerprint`, and `accept`.

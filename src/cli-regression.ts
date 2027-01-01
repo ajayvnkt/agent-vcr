@@ -2,15 +2,15 @@ import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { generateTest, parseRun, testMutations } from './regression.js'
+import { diagnoseArguments } from './diagnose.js'
+import { generateTest, parseRun, testMutations, type TraceJudge } from './regression.js'
 import { timelineHtml } from './timeline.js'
 
-async function runTests(file: string, testFile: string) {
-  const source = parseRun(await readFile(file, 'utf8'))
+async function withTestJudge<T>(testFile: string, runAgainst: (judge: TraceJudge) => Promise<T>) {
   const dir = await mkdtemp(join(tmpdir(), 'agent-vcr-'))
   let run = 0
   try {
-    return await testMutations(source, async trace => {
+    return await runAgainst(async trace => {
       const path = join(dir, String(run++) + '.json')
       await writeFile(path, JSON.stringify(trace), {mode: 0o600, flag: 'wx'})
       try {
@@ -37,9 +37,18 @@ async function runTests(file: string, testFile: string) {
 export async function regressionCommand(args: string[]): Promise<number> {
   const [cmd, file] = args
   if (cmd === 'mutate' && args.length === 4 && args[2] === '--test') {
-    const report = await runTests(file, args[3])
+    const source = parseRun(await readFile(file, 'utf8'))
+    const report = await withTestJudge(args[3], judge => testMutations(source, judge))
     process.stdout.write(JSON.stringify(report, null, 2) + '\n')
     return report.survived.length ? 1 : 0
+  }
+  if (cmd === 'diagnose' && (args.length === 3 || (args.length === 5 && args[3] === '--test'))) {
+    const baseline = parseRun(await readFile(file, 'utf8'))
+    const candidate = parseRun(await readFile(args[2], 'utf8'))
+    const report = args.length === 3 ? await diagnoseArguments(baseline, candidate) :
+      await withTestJudge(args[4], judge => diagnoseArguments(baseline, candidate, judge))
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n')
+    return report.status === 'passed' ? 0 : 1
   }
   if ((cmd === 'generate' && args.length === 4 || cmd === 'timeline' && args.length === 5)
       && args.at(-2) === '--out') {

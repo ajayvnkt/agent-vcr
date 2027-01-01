@@ -177,4 +177,6 @@ export type { GroundingSource, GroundingCitation, GroundingRule, EvidenceFailure
 export { captureTools } from './capture.js'
 export { generateTest, parseRun, regressionSnapshot, testMutations } from './regression.js'
 export type { MutationReport, TraceJudge } from './regression.js'
+export { diagnoseArguments } from './diagnose.js'
+export type { ArgumentDiagnosis, ArgumentTrial } from './diagnose.js'
 export { compareTimeline, timelineHtml } from './timeline.js'

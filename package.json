@@ -1,6 +1,6 @@
 {
   "name": "agent-vcr",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Record agent tool calls, generate regression tests, mutate traces, and compare runs offline in CI.",
   "type": "module",
   "main": "dist/index.js",

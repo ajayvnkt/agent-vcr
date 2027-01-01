@@ -1,6 +1,6 @@
 # From a tool run to a regression test
 
-Use synthetic data and a fresh recorder per scenario. Build the CLI with `npm ci && npm run build` in this checkout, or install `agent-vcr@0.5.0` in your application. Node 22+ is recommended. The mutation runner needs Node's test reporter support (tested from 18.20.8).
+Use synthetic data and a fresh recorder per scenario. Build the CLI with `npm ci && npm run build` in this checkout, or install `agent-vcr@0.5.1` in your application. Node 22+ is recommended. The mutation runner needs Node's test reporter support (tested from 18.20.8).
 
 ## Capture execution
 
@@ -22,7 +22,7 @@ Both wrappers record entry into a local execute callback. Wrap plain tool object
 Run the [OpenAI](../examples/regression/openai.test.mjs) and [Vercel](../examples/regression/vercel.test.mjs) examples with scripted models and no account. In a separate directory with Node 24+, copy both files and run
 
 ```sh
-npm install agent-vcr@0.5.0 @openai/agents@0.25.0 ai@7.1.23 zod@4.6.7
+npm install agent-vcr@0.5.1 @openai/agents@0.25.0 ai@7.1.23 zod@4.6.7
 node --test openai.test.mjs vercel.test.mjs
 ```
 
@@ -60,6 +60,40 @@ const report = await testMutations(trace, ({calls}) =>
 )
 console.log(report.survived)
 ```
+
+## Diagnose a failing run
+
+To find out whether one changed argument explains a failure, run a trusted, deterministic test with all external effects stubbed.
+
+```sh
+npx agent-vcr diagnose approved.json candidate.json --test refund.test.mjs
+```
+
+Without `--test`, the judge compares the ordered tool names and arguments exactly. For a policy that allows extra steps, pass your own judge. For example, this check requires a matching verification before a single refund.
+
+```js
+import { assertTrace, diagnoseArguments } from 'agent-vcr'
+
+const sequence = [
+  { name: 'verifyOrder', args: { orderId: 'A' } },
+  { name: 'refund', args: { orderId: 'A', cents: 2500 } },
+]
+const report = await diagnoseArguments(approved, candidate, ({ calls }) =>
+  calls.filter(c => c.name === 'refund').length === 1 &&
+  assertTrace(calls, { sequence }).length === 0
+)
+console.log(report.status, report.trials.filter(t => t.passes))
+```
+
+The baseline must pass. If the candidate fails, each trial starts from the original candidate and restores one missing or changed top-level argument or removes one extra argument. Objects and arrays count as single arguments. For example, correcting only the verification ID can rescue a refund with the right amount. If the amount is wrong too, neither correction alone works.
+
+Calls pair by tool name and occurrence. Tools with different call counts are skipped and listed in `unalignedTools` during diagnosis. Trials never add, remove or reorder calls. The report includes one-based candidate steps, tool names and argument names. It omits values.
+
+- `passed` means the original candidate passed (exit 0).
+- `isolated` means exactly one tested correction made the judge pass. `multiple` means several worked independently. `no-single-fix` means none worked, including when no trial was possible. All three keep exit 1 because the original candidate failed.
+- Invalid traces, judge errors, a failing baseline or exceeding the 256-trial budget abort diagnosis (exit 2). The API accepts a fourth argument to change the budget.
+
+These results describe what satisfies this judge. They cannot establish why the agent chose a value.
 
 ## Pull requests and local replay
 
