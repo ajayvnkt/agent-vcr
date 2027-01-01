@@ -4,7 +4,13 @@ Inspect recorded tool calls offline in VS Code 1.90 or newer. No Node.js install
 
 ## Install
 
-Download the VSIX from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0) and select **Extensions → … → Install from VSIX**.
+[Install Agent VCR from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ajayvnkt.agent-vcr) or run the following command.
+
+```sh
+code --install-extension ajayvnkt.agent-vcr
+```
+
+For offline installation, download the VSIX from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0) and select **Extensions → … → Install from VSIX**.
 
 ## Replay a trace
 

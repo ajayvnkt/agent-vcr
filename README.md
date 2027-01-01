@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml"><img src="https://github.com/ajayvnkt/agent-vcr/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/marketplace/actions/agent-vcr-check"><img src="https://img.shields.io/badge/GitHub%20Marketplace-Agent%20VCR%20check-0969da?logo=github&logoColor=white" alt="Agent VCR check on GitHub Marketplace"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=ajayvnkt.agent-vcr"><img src="https://img.shields.io/badge/VS%20Code-Install-007ACC" alt="Install Agent VCR for VS Code"></a>
   <a href="https://www.npmjs.com/package/agent-vcr"><img src="https://img.shields.io/npm/v/agent-vcr?label=npm&color=cb3837" alt="npm"></a>
   <a href="https://pypi.org/project/agent-vcr-client/"><img src="https://img.shields.io/pypi/v/agent-vcr-client?label=PyPI&amp;color=3775A9&amp;logo=pypi&amp;logoColor=white" alt="Agent VCR Python client on PyPI"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
@@ -83,11 +84,13 @@ The check passes silently. Change only the call to `refund("B")` and run it agai
 
 Inspect a recorded run without executing its tools. Agent VCR works offline in VS Code 1.90 or newer.
 
-Download [agent-vcr-0.5.0.vsix](https://github.com/ajayvnkt/agent-vcr/releases/download/v0.5.0/agent-vcr-0.5.0.vsix) and select **Extensions → … → Install from VSIX**. You can also run this from the download directory.
+[Install Agent VCR from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ajayvnkt.agent-vcr) or use the VS Code CLI.
 
 ```sh
-code --install-extension agent-vcr-0.5.0.vsix
+code --install-extension ajayvnkt.agent-vcr
 ```
+
+For offline installation, download [agent-vcr-0.5.0.vsix](https://github.com/ajayvnkt/agent-vcr/releases/download/v0.5.0/agent-vcr-0.5.0.vsix) and select **Extensions → … → Install from VSIX**.
 
 1. Open `approved.json` from the [refund example](#would-your-tests-catch-a-refund-on-the-wrong-order).
 2. Run **Agent VCR: Replay Trace** from the Command Palette. Choose **Next**, then **Inspect arguments** to see order `A`.
