@@ -19,6 +19,7 @@
   <a href="#the-problem">Problem</a> &bull;
   <a href="#install">Node.js</a> &bull;
   <a href="#python-client">Python</a> &bull;
+  <a href="#vs-code">VS Code</a> &bull;
   <a href="#quick-start-3-minutes">Quick Start</a> &bull;
   <a href="#record-mode">Record</a> &bull;
   <a href="#examples">Examples</a> &bull;
@@ -50,7 +51,7 @@ The final test **should fail at step 2**. Open `compare.html` to inspect the dif
 
 - [Capture OpenAI Agents and Vercel AI SDK tool executions](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md) with `captureTools()`. No adapter configuration or model key is needed for the examples.
 - [Run your existing tests against changed traces](https://github.com/ajayvnkt/agent-vcr/blob/v0.5.0/docs/regression.md#exercise-your-own-checks) with the Node CLI or a boolean callback. Run only trusted tests.
-- [Step through traces in VS Code](https://github.com/ajayvnkt/agent-vcr/tree/v0.5.0/vscode) with the installer from [GitHub Releases](https://github.com/ajayvnkt/agent-vcr/releases/tag/v0.5.0).
+- [Step through traces in VS Code](#vs-code) or compare two recordings side by side.
 
 ## Python client
 
@@ -77,6 +78,22 @@ assert_run(expected, recorder.trace())
 ```
 
 The check passes silently. Change only the call to `refund("B")` and run it again to catch the wrong order. The [Python SDK guide](python/README.md) covers saving traces and running optional policy checks with the Node.js engine.
+
+## VS Code
+
+Inspect a recorded run without executing its tools. Agent VCR works offline in VS Code 1.90 or newer.
+
+Download [agent-vcr-0.5.0.vsix](https://github.com/ajayvnkt/agent-vcr/releases/download/v0.5.0/agent-vcr-0.5.0.vsix) and select **Extensions → … → Install from VSIX**. You can also run this from the download directory.
+
+```sh
+code --install-extension agent-vcr-0.5.0.vsix
+```
+
+1. Open `approved.json` from the [refund example](#would-your-tests-catch-a-refund-on-the-wrong-order).
+2. Run **Agent VCR: Replay Trace** from the Command Palette. Choose **Next**, then **Inspect arguments** to see order `A`.
+3. Run **Agent VCR: Compare Two Traces**. Select `approved.json` first and `candidate.json` second to find the change to order `B`.
+
+The [extension guide](vscode/README.md) explains the trace format and limits.
 
 ## Check pull requests with GitHub Actions
 
